@@ -71,6 +71,11 @@ func (f Flag) Load() (map[string]any, error) { //nolint:cyclop
 		}
 	}
 
+	explicitlySet := make(map[string]bool)
+	set.Visit(func(flg *flag.Flag) {
+		explicitlySet[flg.Name] = true
+	})
+
 	values := make(map[string]any)
 	set.VisitAll(func(flg *flag.Flag) {
 		if f.prefix != "" && !strings.HasPrefix(flg.Name, f.prefix) {
@@ -83,8 +88,8 @@ func (f Flag) Load() (map[string]any, error) { //nolint:cyclop
 		}
 
 		value := flg.Value.String()
-		// Skip zero default value to avoid overriding values set by other loader.
-		if value == flg.DefValue && (exists(keys) || isZeroValue(flg)) {
+		// Skip unchanged defaults if another loader set the value or the default is zero.
+		if !explicitlySet[flg.Name] && value == flg.DefValue && (exists(keys) || isZeroValue(flg)) {
 			return
 		}
 
