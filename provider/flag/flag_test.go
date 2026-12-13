@@ -113,6 +113,19 @@ func TestFlag_Load(t *testing.T) {
 	}
 }
 
+func TestFlag_LoadExplicitDefault(t *testing.T) {
+	t.Parallel()
+
+	flags := flag.NewFlagSet("test", flag.ContinueOnError)
+	flags.Int("count", 0, "")
+	assert.NoError(t, flags.Parse([]string{"-count=0"}))
+
+	loader := kflag.New(&konfStub{exists: true}, kflag.WithFlagSet(flags))
+	values, err := loader.Load()
+	assert.NoError(t, err)
+	assert.Equal(t, map[string]any{"count": 0}, values)
+}
+
 func TestFlag_String(t *testing.T) {
 	t.Parallel()
 
