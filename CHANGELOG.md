@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-13
+
 ### Fixed
 
 - notifier/sns: ignore SQS messages with missing bodies instead of panicking (#1169).
